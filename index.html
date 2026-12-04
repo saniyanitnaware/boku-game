@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>boku — Cat-Themed Rock Paper Scissors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Decorative pastel sky background (clouds, paw prints, sparkles) -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="bg-clouds"></div>
+    <div id="bg-sparkles" class="bg-sparkles"></div>
+  </div>
+
+  <main class="app-shell">
+    <!-- =========================================================
+         SCREEN 1: WELCOME & SETUP PAGE
+    ========================================================== -->
+    <section id="screen-welcome" class="screen screen--active" aria-labelledby="welcome-title">
+      <div class="welcome-layout">
+        <!-- Top Hero + Paw Artwork Preview + Rules -->
+        <header class="welcome-hero card-glass">
+          <div class="hero-top-row">
+            <div class="logo-wrap" id="welcome-logo"></div>
+            <div class="hero-top-controls">
+              <button
+                type="button"
+                id="welcome-music-btn"
+                class="icon-pill-btn music-toggle"
+                aria-label="Toggle background music"
+                aria-pressed="true"
+                title="Toggle background music"
+              >
+                <span class="music-icon" aria-hidden="true">🎵</span>
+                <span class="music-label">Music On</span>
+              </button>
+              <button
+                type="button"
+                id="welcome-sound-btn"
+                class="icon-pill-btn sound-toggle"
+                aria-label="Toggle sound effects"
+                aria-pressed="true"
+                title="Toggle sound effects"
+              >
+                <span class="sound-icon" aria-hidden="true">🔊</span>
+                <span class="sound-label">Sound On</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-main">
+            <div class="hero-mascot-col">
+              <div id="hero-peeking-cat" class="hero-peeking-cat"></div>
+              <div class="hero-cloud-ledge"></div>
+            </div>
+
+            <div class="hero-copy-col">
+              <h1 id="welcome-title" class="hero-tagline">Ready to play, little paw? <span aria-hidden="true">♡</span></h1>
+              <p class="hero-subtitle">
+                Pick your kitty &amp; face <strong>Kitty Bot</strong> in a cozy 5-round paw showdown!
+              </p>
+
+              <!-- Cute cat-paw artwork previews (dynamically styled to selected kitty) -->
+              <div class="paw-preview-strip" aria-label="Cat paw move previews">
+                <div class="paw-preview-item">
+                  <div class="paw-preview-circle" id="preview-paw-rock"></div>
+                  <span class="paw-preview-name">Rock</span>
+                  <span class="paw-preview-desc">Closed Paw</span>
+                </div>
+                <div class="paw-preview-item">
+                  <div class="paw-preview-circle" id="preview-paw-paper"></div>
+                  <span class="paw-preview-name">Paper</span>
+                  <span class="paw-preview-desc">Toe Beans</span>
+                </div>
+                <div class="paw-preview-item">
+                  <div class="paw-preview-circle" id="preview-paw-scissors"></div>
+                  <span class="paw-preview-name">Scissors</span>
+                  <span class="paw-preview-desc">Claws Out!</span>
+                </div>
+              </div>
+
+              <!-- Short 5-round rules -->
+              <ul class="rules-pill-list" aria-label="5-round game rules">
+                <li class="rule-pill"><span class="rule-badge">5 Rounds</span> Beat Kitty Bot</li>
+                <li class="rule-pill"><span class="rule-badge rule-badge--win">+100</span> Win</li>
+                <li class="rule-pill"><span class="rule-badge rule-badge--draw">+25</span> Draw</li>
+                <li class="rule-pill"><span class="rule-badge rule-badge--loss">-1 ♥</span> Loss / Timeout</li>
+                <li class="rule-pill"><span class="rule-badge rule-badge--bonus">+50 / ♥</span> End Bonus</li>
+              </ul>
+            </div>
+          </div>
+        </header>
+
+        <!-- Setup Grid: Cat Picker + Speed Picker -->
+        <div class="setup-grid">
+          <!-- Choose Your Kitty -->
+          <section class="setup-panel card-glass" aria-labelledby="kitty-heading">
+            <div class="panel-header">
+              <h2 id="kitty-heading" class="panel-title">Choose your kitty! <span aria-hidden="true">♡</span></h2>
+              <span class="panel-hint">Each cat brings a matching paw fur pattern</span>
+            </div>
+
+            <div id="cat-grid" class="cat-grid" role="radiogroup" aria-labelledby="kitty-heading">
+              <!-- Populated by app.js -->
+            </div>
+          </section>
+
+          <!-- Set Your Game Pace + Start Button -->
+          <section class="setup-panel card-glass setup-panel--pace" aria-labelledby="pace-heading">
+            <div class="panel-header">
+              <h2 id="pace-heading" class="panel-title">Set your game pace! <span aria-hidden="true">♡</span></h2>
+              <span class="panel-hint">Match length: 5 rounds</span>
+            </div>
+
+            <div id="speed-grid" class="speed-grid" role="radiogroup" aria-labelledby="pace-heading">
+              <!-- Populated by app.js -->
+            </div>
+
+            <div class="start-cta-wrap">
+              <button type="button" id="start-game-btn" class="primary-paw-btn primary-paw-btn--lg">
+                <span class="btn-paw-icon" aria-hidden="true">🐾</span>
+                <span>Start Game</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: PLAY PAGE (5-ROUND ARENA)
+    ========================================================== -->
+    <section id="screen-play" class="screen" aria-labelledby="play-round-label" hidden>
+      <div class="play-layout card-glass">
+        <!-- Top HUD -->
+        <header class="play-hud">
+          <!-- Player Score & Lives -->
+          <div class="hud-side hud-side--left">
+            <div class="score-pill">
+              <span class="score-pill__label">Your Score</span>
+              <span id="hud-player-score" class="score-pill__value">0</span>
+            </div>
+            <div id="hud-hearts" class="hearts-row" aria-label="5 of 5 lives remaining">
+              <!-- 5 heart icons rendered by app.js -->
+            </div>
+          </div>
+
+          <!-- Center Logo, Round Indicator & Timer -->
+          <div class="hud-center">
+            <div class="hud-mini-logo" id="play-logo"></div>
+            <div id="play-round-label" class="round-pill">Round 1 / 5</div>
+            <div id="timer-pill" class="timer-pill" aria-live="off">
+              <span class="timer-clock" aria-hidden="true">🕒</span>
+              <span id="timer-text" class="timer-text">10.0s</span>
+            </div>
+            <div class="timer-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="timer-progressbar">
+              <div id="timer-bar-fill" class="timer-bar-fill"></div>
+            </div>
+          </div>
+
+          <!-- Kitty Bot Score + Controls -->
+          <div class="hud-side hud-side--right">
+            <div class="bot-score-group">
+              <div class="score-pill score-pill--bot">
+                <span class="score-pill__label">Kitty Bot</span>
+                <span id="hud-bot-score" class="score-pill__value">0</span>
+              </div>
+              <div id="hud-bot-mini-avatar" class="mini-bot-avatar" aria-hidden="true"></div>
+            </div>
+
+            <div class="hud-actions">
+              <button
+                type="button"
+                id="play-music-btn"
+                class="icon-pill-btn music-toggle"
+                aria-label="Toggle background music"
+                aria-pressed="true"
+                title="Toggle background music"
+              >
+                <span class="music-icon" aria-hidden="true">🎵</span>
+              </button>
+              <button
+                type="button"
+                id="play-sound-btn"
+                class="icon-pill-btn sound-toggle"
+                aria-label="Toggle sound effects"
+                aria-pressed="true"
+                title="Toggle sound effects"
+              >
+                <span class="sound-icon" aria-hidden="true">🔊</span>
+              </button>
+              <button
+                type="button"
+                id="reset-match-btn"
+                class="icon-pill-btn reset-btn"
+                title="Restart match from Round 1"
+              >
+                <span aria-hidden="true">↺</span>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Central Showdown Stage -->
+        <div class="showdown-stage">
+          <!-- Player Fighter -->
+          <div class="fighter-col fighter-col--player">
+            <div class="fighter-badge">
+              <div id="stage-player-avatar" class="stage-avatar"></div>
+              <span id="stage-player-name" class="fighter-name">Rosie</span>
+            </div>
+            <div id="stage-player-paw" class="showdown-paw-slot showdown-paw-slot--idle">
+              <span class="paw-placeholder">?</span>
+            </div>
+            <span id="stage-player-move-label" class="move-caption">Waiting…</span>
+          </div>
+
+          <!-- Center Result / Prompt Banner -->
+          <div class="showdown-center" aria-live="polite">
+            <div id="round-outcome-badge" class="outcome-badge outcome-badge--prompt">
+              Choose your paw!
+            </div>
+            <p id="round-outcome-detail" class="outcome-detail">
+              Tap a paw below or press <strong>1 / 2 / 3</strong> or <strong>R / P / S</strong>
+            </p>
+            <div id="round-delta-pill" class="delta-pill" hidden></div>
+          </div>
+
+          <!-- Kitty Bot Fighter -->
+          <div class="fighter-col fighter-col--bot">
+            <div class="fighter-badge">
+              <div id="stage-bot-avatar" class="stage-avatar"></div>
+              <span class="fighter-name">Kitty Bot</span>
+            </div>
+            <div id="stage-bot-paw" class="showdown-paw-slot showdown-paw-slot--idle">
+              <span class="paw-placeholder">🐾</span>
+            </div>
+            <span id="stage-bot-move-label" class="move-caption">Ready!</span>
+          </div>
+        </div>
+
+        <!-- Bottom 3 Big Cat-Paw Move Buttons -->
+        <div class="move-controls" role="group" aria-label="Choose Rock, Paper, or Scissors">
+          <button type="button" class="paw-move-btn" data-move="rock" id="btn-move-rock">
+            <span class="key-hint">1 · R</span>
+            <span class="paw-medallion" id="btn-art-rock"></span>
+            <span class="paw-move-label">Rock</span>
+          </button>
+
+          <button type="button" class="paw-move-btn" data-move="paper" id="btn-move-paper">
+            <span class="key-hint">2 · P</span>
+            <span class="paw-medallion" id="btn-art-paper"></span>
+            <span class="paw-move-label">Paper</span>
+          </button>
+
+          <button type="button" class="paw-move-btn" data-move="scissors" id="btn-move-scissors">
+            <span class="key-hint">3 · S</span>
+            <span class="paw-medallion" id="btn-art-scissors"></span>
+            <span class="paw-move-label">Scissors</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: END PAGE (RESULTS SCREEN)
+    ========================================================== -->
+    <section id="screen-end" class="screen" aria-labelledby="end-title" hidden>
+      <div class="end-layout">
+        <div class="end-sparkles" aria-hidden="true">✦ ✧ ♡ ✧ ✦</div>
+        <h1 id="end-title" class="end-title">Purr-fect Match! <span aria-hidden="true">♡</span></h1>
+
+        <div class="end-mascot-wrap" id="end-peeking-cat"></div>
+
+        <div class="end-card card-glass">
+          <div class="final-score-block">
+            <span class="final-score-label">Final Score</span>
+            <span id="end-final-score" class="final-score-value">0</span>
+            <span id="end-score-breakdown" class="final-score-breakdown">
+              Base 0 + Life Bonus +0 (0 ♥ × 50)
+            </span>
+          </div>
+
+          <div class="end-stats-grid">
+            <div class="end-stat">
+              <span class="end-stat__label">Won</span>
+              <span id="end-won" class="end-stat__value">0 / 5</span>
+            </div>
+            <div class="end-stat">
+              <span class="end-stat__label">Drawn</span>
+              <span id="end-drawn" class="end-stat__value">0 / 5</span>
+            </div>
+            <div class="end-stat">
+              <span class="end-stat__label">Lost</span>
+              <span id="end-lost" class="end-stat__value">0 / 5</span>
+            </div>
+            <div class="end-stat">
+              <span class="end-stat__label">Lives Left</span>
+              <span id="end-lives" class="end-stat__value">5 ♥</span>
+            </div>
+          </div>
+
+          <!-- 5-Round mini recap -->
+          <div id="end-round-recap" class="end-round-recap" aria-label="Round by round summary"></div>
+
+          <!-- Winner Announcement Ribbon -->
+          <div id="end-winner-ribbon" class="winner-ribbon" role="status">
+            <span aria-hidden="true">🐾</span>
+            <span id="end-winner-text">Player Wins!</span>
+            <span aria-hidden="true">🐾</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="end-actions">
+            <button type="button" id="play-again-btn" class="primary-paw-btn">
+              <span class="btn-paw-icon" aria-hidden="true">🐾</span>
+              <span>Play Again</span>
+            </button>
+            <button type="button" id="change-cat-btn" class="secondary-pill-btn">
+              <span aria-hidden="true">🐱</span>
+              <span>Change Cat / Home</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Party Popper Celebration Layer (2 Wins!) -->
+  <div id="party-pop-layer" class="party-pop-layer" aria-live="polite" hidden>
+    <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
+    <div id="party-banner" class="party-banner" hidden>
+      <span class="party-popper-icon" aria-hidden="true">🎉</span>
+      <div class="party-banner-text">
+        <strong class="party-banner-title">Yayyy! 2 Wins! Congratulations!</strong>
+        <span class="party-banner-sub">Purr-fect paw power! Keep going! ♡</span>
+      </div>
+      <span class="party-popper-icon party-popper-icon--right" aria-hidden="true">🎉</span>
+    </div>
+  </div>
+
+  <script src="art.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
